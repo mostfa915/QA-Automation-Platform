@@ -34,3 +34,33 @@ def test_user_cannot_delete_another_users_task(client, auth_headers, registered_
 
     response = client.delete(f"/api/tasks/{task_id}", headers=other_headers)
     assert response.status_code == 404
+
+
+def test_user_cannot_list_another_users_tasks(client, auth_headers):
+    created = client.post(
+        "/api/tasks",
+        json={"title": "Private task"},
+        headers=auth_headers
+    )
+    assert created.status_code == 201
+
+    other = client.post("/api/auth/register", json={
+        "email": "other@example.com",
+        "password": "OtherPass123"
+    })
+    assert other.status_code == 201
+
+    login = client.post("/api/auth/login", data={
+        "username": "other@example.com",
+        "password": "OtherPass123"
+    })
+    assert login.status_code == 200
+
+    other_headers = {
+        "Authorization": f"Bearer {login.json()['access_token']}"
+    }
+
+    response = client.get("/api/tasks", headers=other_headers)
+
+    assert response.status_code == 200
+    assert response.json() == []
