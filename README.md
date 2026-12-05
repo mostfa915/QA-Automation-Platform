@@ -321,11 +321,13 @@ L'application de démonstration couvre les fonctionnalités suivantes :
 
 Lors de la dernière exécution validée :
 
-| Suite de tests | Résultat |
+| Indicateur | Dernier résultat validé |
 |---|---:|
-| Tests API | 12 réussis |
-| Tests UI | 2 réussis |
-| Total | 14 réussis |
+| Tests automatisés | 47 réussis |
+| Tests échoués | 0 |
+| Couverture de `app/main.py` | 100 % |
+
+La couverture de 100 % concerne uniquement `app/main.py`, et non l’ensemble du dépôt.
 
 Les résultats peuvent évoluer selon les modifications du projet et les nouvelles exécutions.
 
