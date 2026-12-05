@@ -1,0 +1,10 @@
+Test Case ID,Title,Preconditions,Steps,Expected Result,Priority
+TC-001,Health check,Application démarrée,GET /health,200 et status=ok,High
+TC-002,Inscription valide,Email non utilisé,Envoyer email et mot de passe valides,201 et utilisateur créé,High
+TC-003,Email dupliqué,Compte déjà créé,Renvoyer le même email,409 Conflict,High
+TC-004,Mot de passe court,Aucun,Inscrire avec mot de passe de 3 caractères,422 Validation Error,Medium
+TC-005,Connexion valide,Compte existant,POST login avec identifiants valides,200 et token Bearer,High
+TC-006,Connexion invalide,Compte existant,POST login avec mauvais mot de passe,401 Unauthorized,High
+TC-007,Profil sans authentification,Aucun,GET /api/auth/me sans token,401 Unauthorized,High
+TC-008,Créer une tâche,Utilisateur connecté,POST /api/tasks avec titre,201 et tâche créée,High
+TC-009,Isolation des données,Deux utilisateurs,Utilisateur B tente de supprimer tâche A,404 Not Found,Critical

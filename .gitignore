@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+*.py[cod]
+qa_demo.db
+test.db
+.env
+reports/*.html
+reports/*.json
+playwright-report/
+test-results/
