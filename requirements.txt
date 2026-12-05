@@ -8,3 +8,4 @@ python-multipart==0.0.20
 bcrypt==4.0.1
 pytest-html
 allure-pytest
+pytest-cov

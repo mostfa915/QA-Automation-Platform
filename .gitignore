@@ -10,3 +10,13 @@ reports/*.html
 reports/*.json
 playwright-report/
 test-results/
+
+# Coverage reports
+.coverage
+htmlcov/
+reports/coverage/
+
+# Generated test reports
+reports/allure-results/
+reports/allure-report/
+reports/html/
