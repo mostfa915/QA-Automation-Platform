@@ -11,7 +11,9 @@ def test_home_page_is_visible(page: Page, live_server):
 
 def test_registration_form_success(page: Page, live_server):
     page.goto(live_server)
-    page.get_by_placeholder("Email").fill("browser@example.com")
+    import uuid
+    email = f"browser-{uuid.uuid4().hex[:10]}@example.com"
+    page.get_by_placeholder("Email").fill(email)
     page.get_by_placeholder("Password").fill("BrowserPass123")
     page.get_by_role("button", name="Register").click()
     expect(page.locator("#result")).to_have_text("Registration successful")
