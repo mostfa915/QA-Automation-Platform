@@ -1,28 +1,74 @@
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sqlite3
+import os
 from typing import Optional
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from pydantic import BaseModel, Field
 
 DB_PATH = Path(__file__).resolve().parent.parent / "qa_demo.db"
-SECRET_KEY = "local-demo-secret-change-before-real-use"
+SECRET_KEY = os.getenv("SECRET_KEY")
 ALGORITHM = "HS256"
 TOKEN_MINUTES = 30
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
+
 app = FastAPI(title="QA Demo API", version="1.0.0")
+app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "static"), name="static")
 
 
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+
+    headers = {
+        "Content-Security-Policy": (
+            "default-src 'self'; "
+            "script-src 'self'; "
+            "style-src 'self'; "
+            "object-src 'none'; "
+            "base-uri 'self'; "
+            "frame-ancestors 'none'; "
+            "form-action 'self'"
+        ),
+        "X-Frame-Options": "DENY",
+        "X-Content-Type-Options": "nosniff",
+        "Permissions-Policy": (
+            "camera=(), microphone=(), geolocation=()"
+        ),
+        "Cross-Origin-Embedder-Policy": "require-corp",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Resource-Policy": "same-origin",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Cache-Control": "no-store",
+    }
+
+    for name, value in headers.items():
+        response.headers[name] = value
+
+    return response
+
+
+
+@contextmanager
 def connect():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    return conn
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def init_db():
@@ -42,6 +88,8 @@ def init_db():
 
 @app.on_event("startup")
 def startup():
+    if not SECRET_KEY:
+        raise RuntimeError("SECRET_KEY environment variable is required")
     init_db()
 
 
@@ -79,24 +127,13 @@ def home():
     <body>
       <h1>QA Automation Demo</h1>
       <p id="status">Application is running</p>
-      <form id="register">
+      <form id="register" method="post">
         <input name="email" type="email" placeholder="Email" required />
         <input name="password" type="password" placeholder="Password" required />
         <button type="submit">Register</button>
       </form>
       <p id="result" aria-live="polite"></p>
-      <script>
-        document.querySelector('#register').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const data = Object.fromEntries(new FormData(e.target).entries());
-          const response = await fetch('/api/auth/register', {
-            method: 'POST', headers: {'Content-Type':'application/json'},
-            body: JSON.stringify(data)
-          });
-          const result = document.querySelector('#result');
-          result.textContent = response.ok ? 'Registration successful' : 'Registration failed';
-        });
-      </script>
+      <script src="/static/register.js" defer></script>
     </body></html>
     """
 

@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 import time
@@ -10,7 +11,7 @@ def live_server():
     process = subprocess.Popen([
         sys.executable, "-m", "uvicorn", "app.main:app",
         "--host", "127.0.0.1", "--port", "8765"
-    ])
+    ], env={**os.environ, "SECRET_KEY": "qa-test-only-secret-key-not-for-production"})
     url = "http://127.0.0.1:8765"
     for _ in range(40):
         try:

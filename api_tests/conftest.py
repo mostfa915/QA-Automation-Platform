@@ -1,3 +1,6 @@
+import os
+os.environ.setdefault("SECRET_KEY", "qa-test-only-secret-key-not-for-production")
+
 import pytest
 from fastapi.testclient import TestClient
 import app.main as main
