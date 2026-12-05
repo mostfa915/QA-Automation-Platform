@@ -46,3 +46,18 @@ def test_profile_returns_authenticated_user(client, auth_headers):
     response = client.get("/api/auth/me", headers=auth_headers)
     assert response.status_code == 200
     assert response.json()["email"] == "qa@example.com"
+
+
+def test_list_tasks_requires_authentication(client):
+    response = client.get("/api/tasks")
+    assert response.status_code == 401
+
+
+def test_create_task_requires_authentication(client):
+    response = client.post("/api/tasks", json={"title": "Unauthorized task"})
+    assert response.status_code == 401
+
+
+def test_delete_task_requires_authentication(client):
+    response = client.delete("/api/tasks/1")
+    assert response.status_code == 401
