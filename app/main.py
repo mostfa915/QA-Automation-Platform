@@ -2,6 +2,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sqlite3
+from fastapi.openapi.docs import get_redoc_html
 import os
 from typing import Optional
 
@@ -20,9 +21,17 @@ TOKEN_MINUTES = 30
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
-app = FastAPI(title="QA Demo API", version="1.0.0")
+app = FastAPI(title="QA Demo API", version="1.0.0", redoc_url=None)
 app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "static"), name="static")
-
+@app.get("/redoc", include_in_schema=False)
+def redoc():
+    return get_redoc_html(
+        openapi_url=app.openapi_url,
+        title=f"{app.title} - ReDoc",
+        redoc_js_url="https://cdn.jsdelivr.net/npm/redoc@2.2.0/bundles/redoc.standalone.js",
+        redoc_favicon_url="",
+        with_google_fonts=False,
+    )
 
 @app.middleware("http")
 async def security_headers(request, call_next):
