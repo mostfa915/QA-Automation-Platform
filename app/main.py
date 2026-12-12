@@ -28,8 +28,27 @@ app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "st
 async def security_headers(request, call_next):
     response = await call_next(request)
 
-    headers = {
-        "Content-Security-Policy": (
+    is_docs = request.url.path in {
+        "/docs",
+        "/redoc",
+        "/docs/oauth2-redirect",
+    }
+
+    if is_docs:
+        csp = (
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
+            "img-src 'self' data:; "
+            "font-src 'self' data: https://fonts.gstatic.com; "
+            "connect-src 'self'; "
+            "object-src 'none'; "
+            "base-uri 'self'; "
+            "frame-ancestors 'none'; "
+            "form-action 'self'"
+        )
+    else:
+        csp = (
             "default-src 'self'; "
             "script-src 'self'; "
             "style-src 'self'; "
@@ -37,24 +56,26 @@ async def security_headers(request, call_next):
             "base-uri 'self'; "
             "frame-ancestors 'none'; "
             "form-action 'self'"
-        ),
+        )
+
+    headers = {
+        "Content-Security-Policy": csp,
         "X-Frame-Options": "DENY",
         "X-Content-Type-Options": "nosniff",
-        "Permissions-Policy": (
-            "camera=(), microphone=(), geolocation=()"
-        ),
-        "Cross-Origin-Embedder-Policy": "require-corp",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
         "Cross-Origin-Opener-Policy": "same-origin",
         "Cross-Origin-Resource-Policy": "same-origin",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Cache-Control": "no-store",
     }
 
+    if not is_docs:
+        headers["Cross-Origin-Embedder-Policy"] = "require-corp"
+
     for name, value in headers.items():
         response.headers[name] = value
 
     return response
-
 
 
 @contextmanager
