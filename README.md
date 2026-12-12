@@ -1,8 +1,33 @@
-# QA Automation Platform
+﻿# QA Automation Platform
 
-Projet portfolio de **Quality Assurance & Test Automation** couvrant les tests manuels, API, UI, performance, sécurité et intégration continue (CI/CD).
+**Plateforme de démonstration QA Engineering & Test Automation**
 
-Le dépôt contient une application FastAPI de démonstration permettant d'exécuter immédiatement les différents scénarios de tests.
+Projet portfolio couvrant l'ensemble du cycle de validation logicielle : tests manuels, automatisation API et UI, performance, sécurité et intégration continue (CI/CD).
+
+L'application FastAPI intégrée permet d'exécuter les scénarios de tests sur un environnement de démonstration.
+
+## Résultats validés
+
+| Indicateur | Résultat |
+|---|---:|
+| Tests automatisés | **47 réussis** |
+| Tests échoués | **0** |
+| Couverture de `app/main.py` | **100 %** |
+| Outil de test | Pytest |
+| Tests navigateur | Playwright |
+| Analyse de sécurité | OWASP ZAP Baseline |
+| Tests de performance | k6 |
+
+> La couverture de 100 % concerne exclusivement `app/main.py`, et non l'ensemble du dépôt. Résultats issus de la dernière exécution locale validée.
+
+## Compétences démontrées
+
+- **API Testing :** validation des endpoints, authentification JWT et gestion des erreurs.
+- **UI Automation :** scénarios navigateur avec Playwright.
+- **Security Testing :** tests de sécurité applicatifs et analyse passive OWASP ZAP.
+- **Performance Testing :** scénarios de charge avec k6.
+- **Test Reporting :** rapports HTML et Allure.
+- **CI/CD :** automatisation des vérifications avec GitHub Actions.
 
 ## 1. Stack technique
 
